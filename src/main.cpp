@@ -3,6 +3,7 @@
 #include "art.h"
 #include <ESP8266WiFi.h>
 #include <time.h>
+#include <sys/time.h>
 
 
 TFT_eSPI screen;
@@ -10,6 +11,24 @@ constexpr int backlight = 5;
 uint16_t line[240];
 
 #include "network.h"
+
+void maintainConnection(bool synced) {
+  static bool started = false;
+  static uint32_t attempt = 0;
+  if (!WiFi.isConnected()) {
+    started = false;
+    if (millis()-attempt >= 30000) {
+      attempt = millis();
+      WiFi.reconnect();
+    }
+    return;
+  }
+  if (!started || (!synced && millis()-attempt >= 60000)) {
+    configTime("<-03>3", "pool.ntp.org", "time.google.com", "time.cloudflare.com");
+    started = true;
+    attempt = millis();
+  }
+}
 
 void setup() {
   pinMode(backlight, OUTPUT);
@@ -28,8 +47,19 @@ void setup() {
   WiFi.setAutoReconnect(true);
   const auto start = millis();
   while (!WiFi.isConnected() && millis()-start < 15000) delay(100);
-  if (!WiFi.isConnected()) configureNetwork();
-  configTime("<-03>3", "pool.ntp.org", "time.google.com");
+  while (!WiFi.isConnected() && configureNetwork()) {
+    screen.fillScreen(0x4989);
+    screen.drawString("Conectando...",25,105);
+    const uint32_t sent = millis();
+    while (!WiFi.isConnected() && millis()-sent<25000) delay(100);
+    if (!WiFi.isConnected()) {
+      screen.drawString("Falha no Wi-Fi",24,142);
+      delay(3000);
+    }
+  }
+  WiFi.setAutoReconnect(true);
+  setenv("TZ","<-03>3",1);
+  tzset();
   screen.fillScreen(0x4989);
 }
 
@@ -51,6 +81,7 @@ void loop() {
   }
   uint8_t activity = demo;
   const bool synced = epoch > 1700000000;
+  maintainConnection(synced);
   maintainWeather(synced);
   char clockText[8] = "--:--";
   bool night = activity == 3;
@@ -66,14 +97,17 @@ void loop() {
   const int sky = (night ? 3 : 0) + (code >= 51 ? 2 : code >= 2 ? 1 : 0);
   static int prevCode=-2, prevTemp=0, prevSky=-1;
   static time_t minute=-1;
-  if (epoch/60 != minute || prevCode!=code || prevTemp!=forecast.temp || prevSky!=sky) {
+  static int prevStatus=-1;
+  const int status = !WiFi.isConnected() ? 0 : !synced ? 1 : 2;
+  if (prevStatus!=status || epoch/60 != minute || prevCode!=code || prevTemp!=forecast.temp || prevSky!=sky) {
+    prevStatus=status;
     minute=epoch/60; prevCode=code; prevTemp=forecast.temp; prevSky=sky;
     screen.fillRect(0,0,240,33,0x4989);
     screen.setTextColor(0xffda,0x4989);
     screen.setTextSize(3);
     screen.drawString(clockText,5,5);
     screen.setTextSize(2);
-    screen.drawString(code<0?"POA":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",99,9);
+    screen.drawString(status==0?"WiFi?":status==1?"NTP":code<0?"POA":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",99,9);
     char temp[10]="-- C";
     if (code>=0) snprintf(temp,sizeof(temp),"%d C",forecast.temp);
     screen.drawRightString(temp,235,9,1);

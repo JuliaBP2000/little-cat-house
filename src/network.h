@@ -41,14 +41,14 @@ void maintainWeather(bool synced) {
 }
 
 // Only expose configuration on the temporary, password-protected access point.
-void configureNetwork() {
+bool configureNetwork() {
   ESP8266WebServer web(80);
   ESP8266HTTPUpdateServer updater;
   char key[13];
   snprintf(key,sizeof(key),"%08X%04X",ESP.random(),ESP.random() & 0xffff);
   WiFi.persistent(false);
   WiFi.mode(WIFI_AP);
-  if (!WiFi.softAP("LittleCatHouse",key)) return;
+  if (!WiFi.softAP("LittleCatHouse",key)) return false;
   screen.fillScreen(0x4989);
   screen.setCursor(8,20);
   screen.setTextColor(0xffda);
@@ -65,7 +65,7 @@ void configureNetwork() {
   String name, pass;
   web.on("/", HTTP_GET, [&](){
     if (!web.authenticate("admin",key)) return web.requestAuthentication();
-    web.send_P(200,PSTR("text/html"),PSTR(R"HTML(<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><h2>Little Cat House</h2><form method=post action=/wifi>Rede 2,4 GHz <input name=ssid required maxlength=32><p>Senha <input type=password name=pass maxlength=63></p><button>Conectar</button></form><p><a href="/update">Atualizar firmware</a></p>)HTML"));
+    web.send_P(200,PSTR("text/html"),PSTR(R"HTML(<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><h2>Little Cat House</h2><form method=post action=/wifi onsubmit="this.elements.epoch.value=Math.floor(Date.now()/1000)"><input type=hidden name=epoch>Rede 2,4 GHz <input name=ssid required maxlength=32><p>Senha <input type=password name=pass maxlength=63></p><button>Conectar</button></form><p><a href="/update">Atualizar firmware</a></p>)HTML"));
   });
   web.on("/wifi", HTTP_POST, [&](){
     if (!web.authenticate("admin",key)) return web.requestAuthentication();
@@ -73,6 +73,12 @@ void configureNetwork() {
     if (!name.length() || name.length()>32 || pass.length()>63 || (pass.length() && pass.length()<8))
       return web.send(400,"text/plain","Confira a rede e a senha.");
     web.send(200,"text/plain","Conectando. Confira o display.");
+    // Use the local browser clock while awaiting the first NTP response.
+    long epoch=web.arg("epoch").toInt();
+    if (epoch>1700000000 && time(nullptr)<1700000000) {
+      timeval tv{epoch,0};
+      settimeofday(&tv,nullptr);
+    }
     connect=true;
   });
   updater.setup(&web,"/update","admin",key);
@@ -91,4 +97,5 @@ void configureNetwork() {
     WiFi.begin(name.c_str(),pass.c_str());
     WiFi.persistent(false);
   } else WiFi.begin();
+  return connect;
 }

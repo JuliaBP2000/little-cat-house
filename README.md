@@ -58,11 +58,17 @@ A saída fica em `.pio/build/ultra/firmware.bin`. Repita a geração após alter
 ### Configuração após a instalação experimental
 
 1. O aparelho tenta a rede salva durante 15 segundos. Se não conectar, abre a rede LittleCatHouse por cinco minutos. O display mostra uma senha temporária. Conecte o celular ou PC a essa rede mesmo sem internet.
-2. Abra http://192.168.4.1 e entre com o usuário admin e a senha exibida. Preencha a rede de 2,4 GHz e a senha de casa. A placa salva a configuração na flash. Se errar, reinicie e repita. Não inclua senhas no código.
+2. Abra http://192.168.4.1 e entre com o usuário admin e a senha exibida. Preencha a rede de 2,4 GHz e a senha de casa. A placa salva a configuração na flash. Se a conexão falhar em 25 segundos, o painel abre novamente. O navegador envia a hora atual como referência inicial até a sincronização por NTP. Não inclua senhas no código.
 3. Para acessar o painel novamente, inicie o aparelho fora do alcance da rede salva. O painel só atende na rede temporária. Na opção de atualização, use exclusivamente um firmware compatível e confiável. Não envie arquivos de sistema de arquivos. Mantenha a alimentação estável. Não há reversão automática.
 4. Teste a conexão depois de reiniciar, a troca de atividade, a leitura da hora e do clima e a recuperação caso a internet caia. O sistema original não usa este painel.
 
 As raízes ISRG X1 e X2 em src/roots.h vêm do pacote [certifi](https://github.com/certifi/python-certifi) da Mozilla (MPL 2.0). A API é do [Open-Meteo](https://open-meteo.com/).
+
+### Diagnóstico na tela
+
+- **WiFi?** indica que a rede está desconectada. O dispositivo tenta reconectar a cada 30 segundos.
+- **NTP** indica que o Wi-Fi está conectado e o relógio ainda não sincronizou. A tentativa se repete a cada minuto.
+- **POA** com hora indica que ainda não há previsão disponível. Verifique se a rede permite acesso à internet.
 
 ### Antes de instalar
 
