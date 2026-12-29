@@ -51,7 +51,7 @@ void loop() {
   if (epoch > 1700000000) {
     struct tm local;
     localtime_r(&epoch, &local);
-    activity = scheduleByHour[local.tm_hour];
+    activity = scheduleByQuarter[local.tm_hour * 4 + local.tm_min / 15];
   }
   const auto frame = frames[sequence[24 * activity + step]];
   for (int y = 0; y < 80; ++y) {

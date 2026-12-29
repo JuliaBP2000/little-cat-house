@@ -1,5 +1,8 @@
-﻿const modes = ['Descansar','Almoçar','Brincar','Dormir','Passear','Café','Trabalhar','Academia'];
+﻿const modes = ['Descansar','Almoçar','Brincar','Dormir','Passear','Café','Trabalhar','Academia','Pedir almoço'];
 const schedule = [3,3,3,3,3,3,3,5,5,6,6,6,1,6,6,6,6,6,7,7,0,2,3,3];
+function activityAt(hour,minute) {
+  return hour===11 && minute>=45 ? 8 : schedule[hour];
+}
 function draw(ctx, frame, mode = 0, night = [0,2,3,7].includes(mode), code = 0) {
   const box = (x,y,w,h,c) => {
     ctx.fillStyle = c;
@@ -116,6 +119,21 @@ function draw(ctx, frame, mode = 0, night = [0,2,3,7].includes(mode), code = 0) 
       box(a+5,h-1,4,4,cream);
     }
   }
+  if(mode===8){
+    // A paw waves next to an empty bowl and a fish-shaped wish.
+    const paw=50+wave;
+    box(22,paw,7,9,ink); box(23,paw+1,5,7,cream);
+    box(24,paw+3,3,2,rose);
+    box(31,65,17,3,ink); box(33,68,13,3,rose); box(33,66,13,1,cream);
+    if(wave>0) head(10,11,4,3,ink);
+    const top=20-lift;
+    box(39,top,22,14,ink); box(37,top+2,26,10,ink);
+    box(40,top+1,20,12,cream); box(38,top+3,24,8,cream);
+    box(43,top+13,4,2,ink); box(41,top+15,3,2,ink);
+    box(43,top+5,10,5,rose); box(45,top+4,6,7,rose);
+    box(45,top+6,2,2,ink);
+    for(let i=0;i<4;i++) box(53+i,top+7-i,1,1+2*i,rose);
+  }
   if(eat){
     box(30,63,15,3,wood); box(28,65,19,3,ink); box(30,67,15,4,rose); box(36,68,3,2,cream);
   }
@@ -130,7 +148,7 @@ function draw(ctx, frame, mode = 0, night = [0,2,3,7].includes(mode), code = 0) 
     for(let i=1;i<4;i++) box(54-i,z+i,1,1,cream);
   }
 }
-if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes});
+if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes,activityAt});
 else {
   const ctx=document.querySelector('canvas').getContext('2d');
   ctx.translate(0,21);
@@ -140,7 +158,7 @@ else {
   let frame=1;
   function render(){
     const time=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
-    const mode=select.value==='auto'?schedule[Number(time.slice(0,2))]:Number(select.value);
+    const mode=select.value==='auto'?activityAt(...time.split(':').map(Number)):Number(select.value);
     document.querySelector('output').value=time+' · '+modes[mode];
     const sky=skyState(time);
     draw(ctx,frame,mode,sky.night,sky.code);

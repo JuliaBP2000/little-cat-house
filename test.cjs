@@ -2,6 +2,8 @@
 const draw = require('./scene');
 assert.equal(draw.schedule.length,24);
 assert.equal(draw.schedule.join(''),'333333355666166666770233');
+for (const [hour,minute,mode] of [[11,44,6],[11,45,8],[11,59,8],[12,0,1],[13,0,6]])
+  assert.equal(draw.activityAt(hour,minute),mode);
 const all = new Set();
 for (let mode=0;mode<draw.modes.length;mode++) {
   const frames = new Set();
@@ -19,4 +21,4 @@ for (let mode=0;mode<draw.modes.length;mode++) {
   for(const frame of frames) all.add(frame);
 }
 assert.ok(all.size<=256);
-console.log('24 horários e 192 quadros verificados');
+console.log('24 horários e 216 quadros verificados');

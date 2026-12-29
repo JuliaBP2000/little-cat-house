@@ -13,7 +13,8 @@ Abra index.html, digite o nome da cidade, clique em Buscar e escolha um resultad
 | Horário de Brasília | Atividade |
 | --- | --- |
 | 07h–09h | [Café da manhã](coffee.gif) |
-| 09h–12h e 13h–18h | [Trabalho](work.gif) |
+| 09h–11h45 e 13h–18h | [Trabalho](work.gif) |
+| 11h45–12h | [Pedindo almoço](hungry.gif) |
 | 12h–13h | [Almoço](eat.gif) |
 | 18h–20h | [Academia](gym.gif) |
 | 20h–21h | [Descanso](cat.gif) |
