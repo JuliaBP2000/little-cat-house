@@ -1,0 +1,6 @@
+.env
+.env.*
+.pio/
+build/
+Thumbs.db
+.DS_Store
