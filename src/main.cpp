@@ -66,4 +66,3 @@ void loop() {
   digitalWrite(backlight, LOW);
   step = (step + 1) % 24;
 }
-

@@ -32,4 +32,3 @@ require('fs').writeFileSync('src/art.h', [
   ...frames.map(frame => '{' + frame + '},'),
   '};', ''
 ].join('\n'));
-
