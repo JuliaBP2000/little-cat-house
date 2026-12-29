@@ -40,7 +40,45 @@ void maintainWeather(bool synced) {
   last = millis();
 }
 
-// Only expose configuration on the temporary, password-protected access point.
+// The station interface exposes only the updater, once per boot.
+class LanUpdate {
+  ESP8266WebServer server{80};
+  ESP8266HTTPUpdateServer updater;
+  bool opened = false, finished = false;
+  uint32_t start = 0;
+  char key[13] = {};
+public:
+  void poll() {
+    if (finished) return;
+    if (!opened) {
+      if (!WiFi.isConnected()) return;
+      snprintf(key,sizeof(key),"%08X%04X",ESP.random(),ESP.random() & 0xffff);
+      updater.setup(&server,"/update","admin",key);
+      server.begin();
+      start = millis();
+      opened = true;
+    }
+    if (millis()-start >= 300000 || !WiFi.isConnected()) {
+      server.stop();
+      finished = true;
+      return;
+    }
+    server.handleClient();
+  }
+
+  void banner() {
+    if (!opened || finished || millis()-start >= 45000) return;
+    screen.fillRect(0,194,240,46,0x4989);
+    screen.setTextColor(0xffda,0x4989);
+    screen.setTextSize(2);
+    screen.drawCentreString(WiFi.localIP().toString(),120,199,1);
+    screen.drawCentreString(String("admin ")+key,120,219,1);
+  }
+};
+
+LanUpdate lanUpdate;
+
+// Wi-Fi configuration remains exclusive to the temporary access point.
 bool configureNetwork() {
   ESP8266WebServer web(80);
   ESP8266HTTPUpdateServer updater;

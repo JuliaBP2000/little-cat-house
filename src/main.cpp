@@ -64,6 +64,7 @@ void setup() {
 }
 
 void loop() {
+  lanUpdate.poll();
   static uint32_t last = 0;
   static uint8_t step = 0;
   const uint32_t now = millis();
@@ -129,5 +130,6 @@ void loop() {
     yield();
   }
   digitalWrite(backlight, LOW);
+  lanUpdate.banner();
   step = (step + 1) % 24;
 }
