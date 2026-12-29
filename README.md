@@ -1,11 +1,23 @@
-# Little Cat House
+﻿# Little Cat House
 
-Uma casinha para um gatinho virtual laranja em pixel art. Ele pisca e mexe a cauda enquanto descansa perto da janela.
+Um gatinho virtual em pixel art para o GeekMagic SmallTV Ultra.
 
-## Prévia local
+![Gatinho laranja perto da janela](cat.gif)
 
-Abra [index.html](index.html) no navegador. A cena usa uma grade de 96 × 72 pixels e funciona offline, sem instalar dependências.
+## No display
 
-## Próximo passo
+1. Salve [cat.gif](cat.gif) no computador. No GitHub, use Download raw file.
+2. Na mesma rede Wi-Fi do display, abra o IP do aparelho no navegador.
+3. No álbum de fotos, envie o arquivo em Picture management.
+4. Desative a reprodução automática do álbum e selecione cat.gif para manter o gatinho na tela.
 
-Confirmar a placa, a resolução e o controlador do display para escolher a biblioteca gráfica e preparar o firmware. A grade da prévia é provisória.
+O GIF de 240 × 240 pixels usa o álbum em tela cheia. A área de clima aceita apenas 80 × 80 pixels. Os menus podem variar conforme a versão do [firmware original](https://ae01.alicdn.com/kf/S7b41c9de13834633a4e53a3b6d7e2a14v.pdf).
+
+## Desenvolvimento
+
+Abra index.html no navegador para testar a cena offline. Edite scene.js na grade de 80 × 80, ampliada 3 vezes. Para recriar o GIF com Node.js, execute:
+
+~~~sh
+npm ci
+node export.cjs
+~~~

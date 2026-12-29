@@ -1,15 +1,15 @@
-const ctx = document.querySelector('canvas').getContext('2d');
+let ctx;
 const ink = '#643840', fur = '#ff9a43', cream = '#fff3d6';
 
 function box(x, y, w, h, color) {
   ctx.fillStyle = color;
-  ctx.fillRect(x, y, w, h);
+  ctx.fillRect(x - 8, y, w, h);
 }
 
 function draw(frame) {
   box(0, 0, 96, 72, '#ffcfbd');
   for (let x = 0; x < 96; x += 8) box(x, 0, 2, 49, '#ffc2b2');
-  box(0, 49, 96, 23, '#d99270');
+  box(0, 49, 96, 31, '#d99270');
   box(0, 50, 96, 2, '#f3b989');
   box(9, 6, 32, 31, cream);
   box(11, 8, 28, 27, '#87bedb');
@@ -44,7 +44,7 @@ function draw(frame) {
   box(32, 34, 30, 13, fur);
   for (const x of [42, 46, 50]) box(x, 34, 2, 3, '#d56730');
   for (const x of [38, 54]) {
-    const blink = frame % 26 === 0;
+    const blink = frame % 24 === 0;
     box(x, blink ? 41 : 38, 2, blink ? 1 : 4, ink);
     box(x - 1, 43, 4, 2, '#ff7977');
     box(x, 55, 7, 3, cream);
@@ -53,8 +53,17 @@ function draw(frame) {
   box(45, 44, 4, 1, ink);
 }
 
-let frame = 1;
-draw(frame);
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  setInterval(() => draw(++frame), 150);
+if (typeof module !== 'undefined') {
+  module.exports = (context, frame) => {
+    ctx = context;
+    draw(frame);
+  };
+} else {
+  ctx = document.querySelector('canvas').getContext('2d');
+  ctx.scale(3, 3);
+  let frame = 1;
+  draw(frame);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    setInterval(() => draw(++frame), 150);
+  }
 }
