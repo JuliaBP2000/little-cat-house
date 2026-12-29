@@ -4,6 +4,10 @@ Um gatinho virtual em pixel art para o GeekMagic SmallTV Ultra.
 
 ![Gatinho laranja perto da janela](cat.gif)
 
+## Relógio e clima no simulador
+
+Abra index.html, digite o nome da cidade, clique em Buscar e escolha um resultado. O navegador salva a cidade localmente quando possível. A busca envia o nome ao [Open-Meteo](https://open-meteo.com/) e a previsão usa as coordenadas da cidade a cada 15 minutos. O relógio segue Brasília. Sem dados, a temperatura aparece como --°C. O painel é exclusivo do simulador.
+
 ## Rotina
 
 Abra index.html para alternar entre as cenas ou seguir o horário de São Paulo. Os horários indicam o início de cada atividade.

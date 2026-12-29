@@ -1,4 +1,4 @@
-﻿const modes = ['Descansar','Comer','Brincar','Dormir','Passear'];
+const modes = ['Descansar','Comer','Brincar','Dormir','Passear'];
 const schedule = [3,3,3,3,3,3,3,1,4,4,2,0,1,0,0,2,2,4,4,1,2,0,3,3];
 function draw(ctx, frame, mode = 0) {
   const box = (x,y,w,h,c) => {
@@ -89,6 +89,7 @@ function draw(ctx, frame, mode = 0) {
 if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes});
 else {
   const ctx=document.querySelector('canvas').getContext('2d');
+  ctx.translate(0,21);
   ctx.scale(3,3);
   const select=document.querySelector('select');
   modes.forEach((name,i)=>select.add(new Option(name,i)));
@@ -98,8 +99,11 @@ else {
     const mode=select.value==='auto'?schedule[Number(time.slice(0,2))]:Number(select.value);
     document.querySelector('output').value=time+' · '+modes[mode];
     draw(ctx,frame,mode);
+    drawPanel(ctx,time);
   }
+  window.render=render;
   select.onchange=render;
+  refreshWeather();
   render();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
     setInterval(()=>{frame=frame%24+1;render()},150);

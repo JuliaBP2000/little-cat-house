@@ -8,10 +8,23 @@
   h1 { text-align:center; font: bold 1.6rem monospace }
   canvas { width:min(76vw,56vh,576px); image-rendering:pixelated; border:16px solid #ffd25d;
     border-radius:24px; box-shadow:0 7px #df923c,0 18px 25px #86533229 }
-main{text-align:center}select,output{padding:8px;font:16px monospace;color:inherit}select{background:white;border:2px solid #ed7185;border-radius:10px}</style>
+main{text-align:center}select,output{padding:8px;font:16px monospace;color:inherit}select{background:white;border:2px solid #ed7185;border-radius:10px}
+  body{font:15px system-ui}
+  input,button{font:inherit;padding:8px;border:1px solid #ad6351;border-radius:8px;background:white;color:inherit}
+  button{cursor:pointer;background:#ffdf99}
+  form{margin-top:14px}
+  #places{display:grid;gap:3px;max-width:320px;margin:auto}
+  a{color:inherit} p{margin:8px}
+</style>
 <main>
   <canvas width="240" height="240" aria-label="Gatinho laranja descansando perto da janela"></canvas>
   <h1>Little Cat House</h1>
-<select aria-label="Atividade"><option value="auto">Automático</option></select><output></output></main>
+<select aria-label="Atividade"><option value="auto">Automático</option></select><output></output>
+<form><input name="city" aria-label="Cidade" placeholder="Digite sua cidade" required minlength="2"><button>Buscar</button></form>
+<p id="status" role="status">Escolha uma cidade para ver o clima.</p>
+<div id="places"></div>
+<small>Hora de Brasília · Clima via <a href="https://open-meteo.com/">Open-Meteo</a></small>
+</main>
+<script src="weather.js"></script>
 <script src="scene.js"></script>
 </html>
