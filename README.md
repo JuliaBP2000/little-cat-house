@@ -6,7 +6,7 @@ Um gatinho virtual em pixel art para o GeekMagic SmallTV Ultra.
 
 ## Relógio e clima no simulador
 
-Abra index.html para ver o horário de Brasília e o clima de Porto Alegre, RS. O simulador consulta o [Open-Meteo](https://open-meteo.com/) a cada 15 minutos usando coordenadas fixas, sem solicitar a localização do dispositivo. Sem dados, a temperatura aparece como --°C. O painel é exclusivo do simulador.
+Abra index.html para ver o horário de Brasília e o clima de Porto Alegre, RS. O simulador consulta o [Open-Meteo](https://open-meteo.com/) a cada 15 minutos usando coordenadas fixas, sem solicitar a localização do dispositivo. Sem dados, a temperatura aparece como --°C. O firmware também exibe hora e temperatura.
 
 ## Rotina
 
@@ -21,7 +21,7 @@ Abra index.html para ver o horário de Brasília e o clima de Porto Alegre, RS. 
 | 21h–22h | [Brincadeira](play.gif) |
 | 22h–07h | [Sono](sleep.gif) |
 
-O passeio continua disponível manualmente. No simulador, a janela acompanha a luz e o clima de Porto Alegre. Sem dados, o céu fica limpo e a noite vai das 18h às 6h. Use o seletor de clima para testar as seis combinações independentemente da atividade. A temperatura continua sendo a da cidade. Nos GIFs e no firmware, cada atividade tem iluminação predefinida e céu limpo.
+O passeio continua disponível manualmente. No simulador, a janela acompanha a luz e o clima de Porto Alegre. Sem dados, o céu fica limpo e a noite vai das 18h às 6h. Use o seletor de clima para testar as seis combinações independentemente da atividade. A temperatura continua sendo a da cidade. O firmware também alterna os seis cenários. Os GIFs usam iluminação predefinida e céu limpo.
 
 ## No display com firmware de fábrica
 
@@ -53,7 +53,16 @@ node art.cjs
 pio run -e ultra
 ~~~
 
-A saída fica em `.pio/build/ultra/firmware.bin`. Sem hora sincronizada, a demonstração alterna as cenas a cada 18 segundos. Para ativar a rotina, copie wifi.example.h para src/wifi.local.h, informe a rede de 2,4 GHz e a senha localmente e recompile. Os dados ficam no binário. Não compartilhe esse arquivo. O relógio sincroniza por NTP e usa UTC−3. Não há atualização sem fio. A arte fica na flash e cada linha usa um buffer de 480 bytes. Repita a geração após alterar scene.js.
+A saída fica em `.pio/build/ultra/firmware.bin`. Repita a geração após alterar scene.js. O gerador verifica cada linha compactada das 1.296 imagens antes de compilar. O firmware usa o relógio NTP em UTC−3 e a previsão atual de Porto Alegre a cada 15 minutos via HTTPS. Se a consulta falhar, tenta novamente após dois minutos e descarta dados com 30 minutos. A animação pode pausar durante a consulta. Sem relógio sincronizado, mostra --:-- e alterna atividades a cada 18 segundos.
+
+### Configuração após a instalação experimental
+
+1. O aparelho tenta a rede salva durante 15 segundos. Se não conectar, abre a rede LittleCatHouse por cinco minutos. O display mostra uma senha temporária. Conecte o celular ou PC a essa rede mesmo sem internet.
+2. Abra http://192.168.4.1 e entre com o usuário admin e a senha exibida. Preencha a rede de 2,4 GHz e a senha de casa. A placa salva a configuração na flash. Se errar, reinicie e repita. Não inclua senhas no código.
+3. Para acessar o painel novamente, inicie o aparelho fora do alcance da rede salva. O painel só atende na rede temporária. Na opção de atualização, use exclusivamente um firmware compatível e confiável. Não envie arquivos de sistema de arquivos. Mantenha a alimentação estável. Não há reversão automática.
+4. Teste a conexão depois de reiniciar, a troca de atividade, a leitura da hora e do clima e a recuperação caso a internet caia. O sistema original não usa este painel.
+
+As raízes ISRG X1 e X2 em src/roots.h vêm do pacote [certifi](https://github.com/certifi/python-certifi) da Mozilla (MPL 2.0). A API é do [Open-Meteo](https://open-meteo.com/).
 
 ### Antes de instalar
 
@@ -68,3 +77,9 @@ O perfil ESP-12E com 4 MB é uma hipótese para a unidade com firmware Ultra-V9.
 ### Backup no Windows
 
 O script backup.ps1 usa o esptool 3.0 do ambiente portátil local em ../.little-cat-tools. Com o Ultra identificado em modo de gravação e a porta UART confirmada, execute o script informando a porta, por exemplo, `.\backup.ps1 -Port COM7`. COM7 é apenas um exemplo. Ele consulta o tamanho da flash, lê duas vezes e compara os arquivos. As cópias ficam em %LOCALAPPDATA%\LittleCatHouse. Não há comando de escrita na flash. O script ainda não foi testado no aparelho.
+
+### Plano de recuperação por UART
+
+Somente para a mesma unidade com flash confirmada de 4 MB. Antes de gravar, confira os hashes das duas cópias e o arquivo sha256.txt. Não use uma imagem parcial nem um pacote de atualização web como cópia integral.
+
+Com o esptool 3.0, a restauração de uma cópia integral usa write_flash no endereço 0, preservando modo, frequência e tamanho com a opção keep em cada parâmetro. Essa operação sobrescreve a memória. Depois, antes do primeiro boot, releia os 4 MB e compare o SHA-256 com o original. Saia do modo de gravação e confira se a interface da GeekMagic voltou. Procedimento ainda não validado em hardware. Consulte o [repositório do fabricante](https://github.com/GeekMagicClock/smalltv-ultra) para o modelo correto.

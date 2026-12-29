@@ -3,32 +3,34 @@
 #include "art.h"
 #include <ESP8266WiFi.h>
 #include <time.h>
-#if __has_include("wifi.local.h")
-#include "wifi.local.h"
-#else
-constexpr char ssid[] = "";
-constexpr char password[] = "";
-#endif
+
 
 TFT_eSPI screen;
 constexpr int backlight = 5;
 uint16_t line[240];
 
+#include "network.h"
+
 void setup() {
   pinMode(backlight, OUTPUT);
   digitalWrite(backlight, HIGH);
-  WiFi.persistent(false);
-  if (ssid[0]) {
-    WiFi.mode(WIFI_STA);
-    WiFi.setAutoReconnect(true);
-    WiFi.begin(ssid, password);
-    configTime("<-03>3", "pool.ntp.org", "time.google.com");
-  } else {
-    WiFi.mode(WIFI_OFF);
-  }
   screen.init();
   screen.setRotation(0);
   screen.setSwapBytes(true);
+  screen.fillScreen(TFT_BLACK);
+  screen.setTextSize(2);
+  screen.setTextColor(TFT_WHITE);
+  screen.drawString("Conectando...",25,105);
+  digitalWrite(backlight, LOW);
+  WiFi.persistent(false);
+  WiFi.mode(WIFI_STA);
+  WiFi.begin();
+  WiFi.setAutoReconnect(true);
+  const auto start = millis();
+  while (!WiFi.isConnected() && millis()-start < 15000) delay(100);
+  if (!WiFi.isConnected()) configureNetwork();
+  configTime("<-03>3", "pool.ntp.org", "time.google.com");
+  screen.fillScreen(0x4989);
 }
 
 void loop() {
@@ -48,19 +50,45 @@ void loop() {
     demo = (demo + 1) % (sizeof(sequence) / 24);
   }
   uint8_t activity = demo;
-  if (epoch > 1700000000) {
+  const bool synced = epoch > 1700000000;
+  maintainWeather(synced);
+  char clockText[8] = "--:--";
+  bool night = activity == 3;
+  if (synced) {
     struct tm local;
     localtime_r(&epoch, &local);
     activity = scheduleByQuarter[local.tm_hour * 4 + local.tm_min / 15];
+    night = local.tm_hour < 6 || local.tm_hour >= 18;
+    strftime(clockText,sizeof(clockText),"%H:%M",&local);
   }
-  const auto frame = frames[sequence[24 * activity + step]];
-  for (int y = 0; y < 80; ++y) {
-    for (int x = 0; x < 80; ++x) {
-      const auto color = colors[pgm_read_byte(frame + y * 80 + x)];
-      for (int i = 0; i < 3; ++i) line[x * 3 + i] = color;
+  const int code = forecast.code;
+  if (code >= 0) night = forecast.night;
+  const int sky = (night ? 3 : 0) + (code >= 51 ? 2 : code >= 2 ? 1 : 0);
+  static int prevCode=-2, prevTemp=0, prevSky=-1;
+  static time_t minute=-1;
+  if (epoch/60 != minute || prevCode!=code || prevTemp!=forecast.temp || prevSky!=sky) {
+    minute=epoch/60; prevCode=code; prevTemp=forecast.temp; prevSky=sky;
+    screen.fillRect(0,0,240,33,0x4989);
+    screen.setTextColor(0xffda,0x4989);
+    screen.setTextSize(3);
+    screen.drawString(clockText,5,5);
+    screen.setTextSize(2);
+    screen.drawString(code<0?"POA":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",99,9);
+    char temp[10]="-- C";
+    if (code>=0) snprintf(temp,sizeof(temp),"%d C",forecast.temp);
+    screen.drawRightString(temp,235,9,1);
+    screen.drawCircle(216,10,2,0xffda);
+  }
+  const auto frame = pgm_read_word(sequence + (sky * modeCount + activity)*24 + step);
+  for (int y=4; y<73; ++y) {
+    auto run = runs + 4 * pgm_read_word(&frames[frame][y]);
+    for (int x=0; x<240;) {
+      const int count=pgm_read_byte(run++)*3;
+      const uint16_t color=colors[pgm_read_byte(run++)];
+      for (int i=0;i<count;i++) line[x++]=color;
     }
-    for (int i = 0; i < 3; ++i)
-      screen.pushImage(0, y * 3 + i, 240, 1, line);
+    for (int i=0;i<3;i++)
+      screen.pushImage(0,21+y*3+i,240,1,line);
     yield();
   }
   digitalWrite(backlight, LOW);
