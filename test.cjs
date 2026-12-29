@@ -1,9 +1,9 @@
 ﻿const assert = require('node:assert/strict');
 const draw = require('./scene');
 assert.equal(draw.schedule.length,24);
-assert.equal(draw.schedule.join(''),'333333314420100224412033');
+assert.equal(draw.schedule.join(''),'333333355666166666770233');
 const all = new Set();
-for (let mode=0;mode<5;mode++) {
+for (let mode=0;mode<draw.modes.length;mode++) {
   const frames = new Set();
   for (let f=1;f<=24;f++) {
     const pixels = Array(6400).fill(null);
@@ -19,4 +19,4 @@ for (let mode=0;mode<5;mode++) {
   for(const frame of frames) all.add(frame);
 }
 assert.ok(all.size<=256);
-console.log('24 horários e 120 quadros verificados');
+console.log('24 horários e 192 quadros verificados');

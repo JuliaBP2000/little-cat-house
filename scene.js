@@ -1,6 +1,6 @@
-const modes = ['Descansar','Comer','Brincar','Dormir','Passear'];
-const schedule = [3,3,3,3,3,3,3,1,4,4,2,0,1,0,0,2,2,4,4,1,2,0,3,3];
-function draw(ctx, frame, mode = 0) {
+﻿const modes = ['Descansar','Almoçar','Brincar','Dormir','Passear','Café','Trabalhar','Academia'];
+const schedule = [3,3,3,3,3,3,3,5,5,6,6,6,1,6,6,6,6,6,7,7,0,2,3,3];
+function draw(ctx, frame, mode = 0, night = [0,2,3,7].includes(mode), code = 0) {
   const box = (x,y,w,h,c) => {
     ctx.fillStyle = c;
     ctx.fillRect(x,y,w,h);
@@ -9,24 +9,36 @@ function draw(ctx, frame, mode = 0) {
   const sleep=mode===3, eat=mode===1, play=mode===2, walk=mode===4;
   const wave=[0,1,2,1,0,-1,-2,-1][frame%8];
   const lift=Math.abs(wave);
-  const wood=sleep?'#704765':'#b86552';
-  box(0,0,80,80,sleep?'#695683':'#ffcbb2');
-  for(let x=2;x<80;x+=6) box(x,0,1,49,sleep?'#735d91':'#ffbba9');
+  const clouds=code>=2, rain=code>=51;
+  const wood=night?'#704765':'#b86552';
+  box(0,0,80,80,night?'#695683':clouds?'#d6beca':'#ffcbb2');
+  for(let x=2;x<80;x+=6) box(x,0,1,49,night?'#735d91':clouds?'#cab1c1':'#ffbba9');
   box(0,48,80,32,wood);
   for(let y=51;y<79;y+=7){
-    box(0,y,80,6,sleep?'#96627a':'#eaa074');
+    box(0,y,80,6,night?'#96627a':'#eaa074');
     for(let x=y%2?14:3;x<80;x+=26) box(x,y,1,6,wood);
   }
   // Window, curtains and a hanging moon
   box(5,5,33,33,wood);
   box(6,6,31,30,cream);
-  const sky=sleep?'#30355f':'#8bd4de';
+  const sky=night?(rain?'#20213d':'#30355f'):(clouds?'#839bb9':'#8bd4de');
   box(8,8,27,26,sky);
-  box(12,12,6,6,'#ffdf77');
-  if(sleep) box(14,11,5,5,sky);
-  for(const [x,y] of [[26,12],[30,18],[16,26],[27,29]]){
-    box(x,y,1,1,cream);
-    if(!sleep) box(x-2,y+1,7,2,cream);
+  if(!rain){
+    box(12,11,6,7,'#ffdf77');
+    if(night) box(14,10,5,6,sky);
+  }
+  if(night&&!clouds) {
+    for(const [x,y] of [[26,12],[30,18],[16,26],[27,29]]) box(x,y,1,1,cream);
+  }
+  if(clouds||code===1){
+    const cloud=night?'#827aa4':rain?'#b7c1d2':'#f7ede6';
+    for(const [x,y] of [[22,12],[9,17],[22,25]].slice(0,clouds?3:1)){
+      box(x+3,y,5,2,cloud); box(x,y+2,11,3,cloud);
+    }
+  }
+  if(rain) for(let i=0;i<12;i++){
+    const y=9+(frame*3+i*7)%22;
+    box(10+i*2,y,1,3,night?'#98b8ed':'#e3ffff');
   }
   box(20,7,2,28,cream); box(7,21,29,2,cream);
   for(let y=6;y<36;y++) {
@@ -72,6 +84,38 @@ function draw(ctx, frame, mode = 0) {
     head(a-1,10,4,2,rose);
   }
   head(11,9,2,2,ink); head(10,11,4,1,ink);
+  if(mode===5){
+    // Breakfast table, toast and steaming coffee
+    box(17,63,46,5,wood); box(18,63,44,2,cream);
+    box(23,58,12,6,ink); box(24,59,10,4,'#ffbf60');
+    box(27,60,4,2,cream);
+    box(50,56,6,6,ink); box(51,57,4,4,cream);
+    box(41,54,11,10,ink); box(42,55,9,8,rose);
+    box(43,55,7,2,'#814730'); box(45,59,3,2,cream);
+    for(let j=0;j<3;j++) box(47+wave*(j%2),51-j*2-lift,2,2,cream);
+  }
+  if(mode===6){
+    // Laptop, code and typing paws
+    box(12,65,56,5,wood); box(12,65,56,2,cream);
+    box(16,48,21,17,ink); box(18,50,17,12,'#353458');
+    for(let i=0;i<4;i++) box(20+i%2*2,52+i*2,5+(frame+i)%6,1,[rose,'#97efd2',cream,rose][i]);
+    box(15,63,37,2,ink); box(37,62,14,1,'#aba1c2');
+    for(let i=0;i<2;i++) box(38+7*i,59+(frame+i)%2,5,3,cream);
+    box(56,56,7,9,rose); box(57,57,5,2,ink);
+  }
+  if(mode===7){
+    head(0,1,24,2,'#53c8b7'); head(21,0,3,4,cream);
+    box(9,66,62,4,'#497886');
+    for(const a of [17,49]){
+      const h=51+wave*3;
+      box(a+5,h+1,4,61-h,fur);
+      box(a,h,14,2,ink);
+      for(const b of [a,a+10]){
+        box(b,h-3,4,8,ink); box(b+1,h-2,2,6,'#b28ee9');
+      }
+      box(a+5,h-1,4,4,cream);
+    }
+  }
   if(eat){
     box(30,63,15,3,wood); box(28,65,19,3,ink); box(30,67,15,4,rose); box(36,68,3,2,cream);
   }
@@ -98,11 +142,13 @@ else {
     const time=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
     const mode=select.value==='auto'?schedule[Number(time.slice(0,2))]:Number(select.value);
     document.querySelector('output').value=time+' · '+modes[mode];
-    draw(ctx,frame,mode);
+    const sky=skyState(time);
+    draw(ctx,frame,mode,sky.night,sky.code);
     drawPanel(ctx,time);
   }
   window.render=render;
   select.onchange=render;
+  document.querySelector('#sky').onchange=render;
   refreshWeather();
   render();
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)

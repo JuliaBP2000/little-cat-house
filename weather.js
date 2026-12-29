@@ -1,4 +1,4 @@
-const form = document.querySelector('form');
+﻿const form = document.querySelector('form');
 const statusLine = document.querySelector('#status');
 const places = document.querySelector('#places');
 let weather = null, city, request = 0;
@@ -23,10 +23,10 @@ async function refreshWeather() {
   statusLine.textContent = city.label + ' · Atualizando…';
   try {
     const {current} = await getJSON('https://api.open-meteo.com/v1/forecast?latitude=' +
-      city.latitude + '&longitude=' + city.longitude + '&current=temperature_2m,weather_code');
+      city.latitude + '&longitude=' + city.longitude + '&current=temperature_2m,weather_code,is_day');
     if (id !== request) return;
     if (!Number.isFinite(current.temperature_2m) || !Number.isInteger(current.weather_code)) throw Error();
-    weather = {temp:Math.round(current.temperature_2m), code:current.weather_code};
+    weather = {temp:Math.round(current.temperature_2m), code:current.weather_code, night:current.is_day===0};
     statusLine.textContent = city.label + ' · ' + condition(weather.code);
   } catch {
     if (id !== request) return;
@@ -62,6 +62,12 @@ form.onsubmit = async event => {
 try { city=JSON.parse(localStorage.getItem('lch-city')); } catch {}
 setInterval(refreshWeather,900000);
 window.addEventListener('online',refreshWeather);
+function skyState(time){
+  const value=document.querySelector('#sky').value;
+  const hour=Number(time.slice(0,2));
+  if(value==='auto') return {night:weather?.night ?? (hour<6||hour>=18),code:weather?.code};
+  return {night:value.startsWith('n'),code:Number(value.slice(1))};
+}
 function drawPanel(ctx,time) {
   ctx.save();
   ctx.resetTransform();
@@ -73,7 +79,7 @@ function drawPanel(ctx,time) {
   ctx.textAlign='right';
   ctx.font='bold 21px monospace';
   ctx.fillText(weather ? weather.temp+'°C' : '--°C',232,24);
-  const code=weather?.code;
+  const {code,night}=skyState(time);
   const pixel=(x,y,w,h,color)=>{ctx.fillStyle=color;ctx.fillRect(115+x,y,w,h)};
   if (code===undefined) {
     ctx.fillStyle="#ffdf99";
@@ -82,7 +88,7 @@ function drawPanel(ctx,time) {
     return;
   }
   if (code<=2) {
-    const night=+time.slice(0,2)>=18 || +time.slice(0,2)<6;
+
     pixel(3,6,12,16,'#ffd368');pixel(0,9,18,10,'#ffd368');
     if(night) pixel(7,5,12,12,'#482e46');
   }

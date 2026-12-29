@@ -1,6 +1,6 @@
-const { GIFEncoder } = require('gifenc');
+﻿const { GIFEncoder } = require('gifenc');
 const draw = require('./scene');
-for (const [mode,name] of ["cat","eat","play","sleep","walk"].entries()) {
+for (const [mode,name] of ["cat","eat","play","sleep","walk","coffee","work","gym"].entries()) {
 const gif = GIFEncoder();
 const pixels = new Uint8Array(240 * 240);
 const colors = new Map();

@@ -10,15 +10,17 @@ Abra index.html, digite o nome da cidade, clique em Buscar e escolha um resultad
 
 ## Rotina
 
-Abra index.html para alternar entre as cenas ou seguir o horário de São Paulo. Os horários indicam o início de cada atividade.
+| Horário de Brasília | Atividade |
+| --- | --- |
+| 07h–09h | [Café da manhã](coffee.gif) |
+| 09h–12h e 13h–18h | [Trabalho](work.gif) |
+| 12h–13h | [Almoço](eat.gif) |
+| 18h–20h | [Academia](gym.gif) |
+| 20h–21h | [Descanso](cat.gif) |
+| 21h–22h | [Brincadeira](play.gif) |
+| 22h–07h | [Sono](sleep.gif) |
 
-| Atividade | Horários | GIF |
-| --- | --- | --- |
-| Dormir | 22h até 7h | [Sono](sleep.gif) |
-| Comer | 7h, 12h e 19h | [Refeição](eat.gif) |
-| Passear | 8h e 17h | [Passeio](walk.gif) |
-| Brincar | 10h, 15h e 20h | [Novelo](play.gif) |
-| Descansar | 11h, 13h e 21h | [Descanso](cat.gif) |
+O passeio continua disponível manualmente. No simulador, a janela acompanha a luz e o clima da cidade escolhida. Sem dados, o céu fica limpo e a noite vai das 18h às 6h. Use o seletor de clima para testar as seis combinações independentemente da atividade. A temperatura continua sendo a da cidade. Nos GIFs e no firmware, cada atividade tem iluminação predefinida e céu limpo.
 
 ## No display com firmware de fábrica
 

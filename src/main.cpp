@@ -1,4 +1,4 @@
-#include <Arduino.h>
+﻿#include <Arduino.h>
 #include <TFT_eSPI.h>
 #include "art.h"
 #include <ESP8266WiFi.h>
@@ -45,7 +45,7 @@ void loop() {
   static uint32_t changed = 0;
   if (now - changed >= 18000) {
     changed = now;
-    demo = (demo + 1) % 5;
+    demo = (demo + 1) % (sizeof(sequence) / 24);
   }
   uint8_t activity = demo;
   if (epoch > 1700000000) {

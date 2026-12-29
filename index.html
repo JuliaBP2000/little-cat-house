@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -20,6 +20,11 @@ main{text-align:center}select,output{padding:8px;font:16px monospace;color:inher
   <canvas width="240" height="240" aria-label="Gatinho laranja descansando perto da janela"></canvas>
   <h1>Little Cat House</h1>
 <select aria-label="Atividade"><option value="auto">Automático</option></select><output></output>
+<div><select id="sky" aria-label="Prévia do céu">
+<option value="auto">Clima automático</option>
+<option value="d0">Dia · Sol</option><option value="d3">Dia · Nuvens</option><option value="d61">Dia · Chuva</option>
+<option value="n0">Noite · Céu limpo</option><option value="n3">Noite · Nuvens</option><option value="n61">Noite · Chuva</option>
+</select></div>
 <form><input name="city" aria-label="Cidade" placeholder="Digite sua cidade" required minlength="2"><button>Buscar</button></form>
 <p id="status" role="status">Escolha uma cidade para ver o clima.</p>
 <div id="places"></div>
