@@ -1,5 +1,6 @@
 const { GIFEncoder } = require('gifenc');
 const draw = require('./scene');
+for (const [mode,name] of ["cat","eat","play","sleep","walk"].entries()) {
 const gif = GIFEncoder();
 const pixels = new Uint8Array(240 * 240);
 const colors = new Map();
@@ -16,10 +17,11 @@ const context = {
 };
 
 for (let frame = 1; frame <= 24; frame++) {
-  draw(context, frame);
+  draw(context, frame, mode);
   const palette = Array.from(colors.keys(), hex =>
     hex.slice(1).match(/../g).map(channel => parseInt(channel, 16)));
   gif.writeFrame(pixels, 240, 240, { palette, delay: 150, repeat: 0 });
 }
 gif.finish();
-require('node:fs').writeFileSync('cat.gif', gif.bytes());
+require('node:fs').writeFileSync(name + '.gif', gif.bytes());
+}

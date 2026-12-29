@@ -1,69 +1,107 @@
-let ctx;
-const ink = '#643840', fur = '#ff9a43', cream = '#fff3d6';
-
-function box(x, y, w, h, color) {
-  ctx.fillStyle = color;
-  ctx.fillRect(x - 8, y, w, h);
-}
-
-function draw(frame) {
-  box(0, 0, 96, 72, '#ffcfbd');
-  for (let x = 0; x < 96; x += 8) box(x, 0, 2, 49, '#ffc2b2');
-  box(0, 49, 96, 31, '#d99270');
-  box(0, 50, 96, 2, '#f3b989');
-  box(9, 6, 32, 31, cream);
-  box(11, 8, 28, 27, '#87bedb');
-  box(15, 12, 6, 6, '#ffe57c');
-  box(28, 26, 11, 3, cream);
-  box(31, 24, 5, 2, cream);
-  box(24, 8, 2, 27, cream);
-  box(11, 21, 28, 2, cream);
-  box(6, 37, 38, 3, '#ad6351');
-  box(17, 55, 64, 9, '#f37987');
-  box(22, 53, 54, 13, '#f37987');
-  box(24, 55, 50, 9, '#ffa1a3');
-
-  const swing = [0, 1, 2, 1, 0, -1, -2, -1][frame % 8];
-  for (let i = 0; i < 12; i++) {
-    const x = 61 + Math.min(i, 9) + Math.round(swing * i / 11);
-    const y = 50 - Math.max(0, i - 5) * 2;
-    box(x, y, 8, 8, ink);
-  }
-  for (let i = 0; i < 12; i++) {
-    const x = 61 + Math.min(i, 9) + Math.round(swing * i / 11);
-    box(x + 2, 52 - Math.max(0, i - 5) * 2, 4, 4, i > 9 ? cream : fur);
-  }
-  box(38, 39, 28, 20, ink);
-  box(40, 41, 24, 16, fur);
-  box(45, 46, 10, 11, cream);
-  for (const x of [33, 53]) {
-    box(x, 24, 8, 11, ink);
-    box(x + 2, 26, 4, 9, '#ff918e');
-  }
-  box(30, 32, 34, 17, ink);
-  box(32, 34, 30, 13, fur);
-  for (const x of [42, 46, 50]) box(x, 34, 2, 3, '#d56730');
-  for (const x of [38, 54]) {
-    const blink = frame % 24 === 0;
-    box(x, blink ? 41 : 38, 2, blink ? 1 : 4, ink);
-    box(x - 1, 43, 4, 2, '#ff7977');
-    box(x, 55, 7, 3, cream);
-  }
-  box(46, 42, 2, 2, ink);
-  box(45, 44, 4, 1, ink);
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = (context, frame) => {
-    ctx = context;
-    draw(frame);
+﻿const modes = ['Descansar','Comer','Brincar','Dormir','Passear'];
+const schedule = [3,3,3,3,3,3,3,1,4,4,2,0,1,0,0,2,2,4,4,1,2,0,3,3];
+function draw(ctx, frame, mode = 0) {
+  const box = (x,y,w,h,c) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x,y,w,h);
   };
-} else {
-  ctx = document.querySelector('canvas').getContext('2d');
-  ctx.scale(3, 3);
-  let frame = 1;
-  draw(frame);
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    setInterval(() => draw(++frame), 150);
+  const ink='#573344', fur='#ff9741', cream='#fff1cc', rose='#ed7185';
+  const sleep=mode===3, eat=mode===1, play=mode===2, walk=mode===4;
+  const wave=[0,1,2,1,0,-1,-2,-1][frame%8];
+  const lift=Math.abs(wave);
+  const wood=sleep?'#704765':'#b86552';
+  box(0,0,80,80,sleep?'#695683':'#ffcbb2');
+  for(let x=2;x<80;x+=6) box(x,0,1,49,sleep?'#735d91':'#ffbba9');
+  box(0,48,80,32,wood);
+  for(let y=51;y<79;y+=7){
+    box(0,y,80,6,sleep?'#96627a':'#eaa074');
+    for(let x=y%2?14:3;x<80;x+=26) box(x,y,1,6,wood);
   }
+  // Window, curtains and a hanging moon
+  box(5,5,33,33,wood);
+  box(6,6,31,30,cream);
+  const sky=sleep?'#30355f':'#8bd4de';
+  box(8,8,27,26,sky);
+  box(12,12,6,6,'#ffdf77');
+  if(sleep) box(14,11,5,5,sky);
+  for(const [x,y] of [[26,12],[30,18],[16,26],[27,29]]){
+    box(x,y,1,1,cream);
+    if(!sleep) box(x-2,y+1,7,2,cream);
+  }
+  box(20,7,2,28,cream); box(7,21,29,2,cream);
+  for(let y=6;y<36;y++) {
+    const w=2+Math.floor(Math.abs(25-y)/4);
+    box(4,y,w,1,rose); box(39-w,y,w,1,rose);
+  }
+  box(3,36,37,3,wood);
+  box(51,25,26,3,wood);
+  for(let i=0;i<3;i++){
+    box(53+i*4,16-i,3,9+i,[rose,cream,'#438d84'][i]);
+    box(53+i*4,21,3,1,ink);
+  }
+  box(68,19,6,6,cream); box(67,19,8,2,rose);
+  box(70,10,2,9,'#346c5d'); box(66,12,5,4,'#599b66'); box(71,9,5,4,'#75bd77');
+  for(const [y,w,c] of [[55,53,ink],[54,53,rose],[57,63,rose],[60,69,rose],[59,57,cream],[61,61,cream],[62,54,'#ffad99']])
+    box(Math.floor((80-w)/2),y,w,76-y-(w===53?0:2),c);
+  const x=walk?13+Math.abs(12-frame)*2:play?32:27;
+  const y=sleep?50:play?38-lift*2:40;
+  const rect=(a,b,w,h,c)=>box(x+a,y+b,w,h,c);
+  // Tail and body
+  for(const d of [0,1]){
+    for(let i=0;i<11;i++){
+      const tx=19+Math.min(i,6)+Math.round(wave*i/10);
+      const ty=(sleep?9:16)-Math.max(0,i-5)*2;
+      rect(tx+d,ty+d,6-2*d,6-2*d,d?(i>8?cream:fur):ink);
+    }
+  }
+  rect(4,9,21,sleep?7:14,ink); rect(5,10,19,sleep?5:12,fur);
+  if(!sleep) rect(9,14,8,8,cream);
+  for(const i of [0,1]) rect(4+i*12-(play&&!i?lift*3:0),sleep?14:21+(walk&&i===frame%2?2:0),6,3,cream);
+  const dy=eat?5+lift*2:sleep?Math.floor(frame%12/6):0;
+  const head=(a,b,w,h,c)=>rect(a,b+dy,w,h,c);
+  for(const a of [1,16]){
+    for(let j=0;j<6;j++) head(a+(a===1?0:5-j),j-5,j+2,1,ink);
+    head(a+2,-2,3,3,rose);
+  }
+  head(0,0,24,14,ink); head(2,14,20,2,ink);
+  head(1,1,22,12,fur); head(3,13,18,2,fur);
+  for(const a of [8,11,14]) head(a,1,2,3,'#da6228');
+  for(const a of [5,16]){
+    if(sleep||frame%24===0||eat&&lift===2) head(a-1,8,4,1,ink);
+    else head(a,6,2,3,ink);
+    head(a-1,10,4,2,rose);
+  }
+  head(11,9,2,2,ink); head(10,11,4,1,ink);
+  if(eat){
+    box(30,63,15,3,wood); box(28,65,19,3,ink); box(30,67,15,4,rose); box(36,68,3,2,cream);
+  }
+  if(play){
+    const bx=19+wave*3, by=61-lift;
+    box(8,70,15,1,ink); box(bx,by,10,9,ink); box(bx+1,by+1,8,7,'#599b99');
+    for(let i=0;i<6;i++) box(bx+2+i,by+6-i,2,1,cream);
+  }
+  if(sleep){
+    const z=43-Math.floor(frame%12/2);
+    box(50,z,5,1,cream); box(50,z+4,5,1,cream);
+    for(let i=1;i<4;i++) box(54-i,z+i,1,1,cream);
+  }
+}
+if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes});
+else {
+  const ctx=document.querySelector('canvas').getContext('2d');
+  ctx.scale(3,3);
+  const select=document.querySelector('select');
+  modes.forEach((name,i)=>select.add(new Option(name,i)));
+  let frame=1;
+  function render(){
+    const time=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
+    const mode=select.value==='auto'?schedule[Number(time.slice(0,2))]:Number(select.value);
+    document.querySelector('output').value=time+' · '+modes[mode];
+    draw(ctx,frame,mode);
+  }
+  select.onchange=render;
+  render();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(()=>{frame=frame%24+1;render()},150);
+  else setInterval(render,10000);
 }

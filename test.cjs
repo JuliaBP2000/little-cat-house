@@ -1,0 +1,22 @@
+﻿const assert = require('node:assert/strict');
+const draw = require('./scene');
+assert.equal(draw.schedule.length,24);
+assert.equal(draw.schedule.join(''),'333333314420100224412033');
+const all = new Set();
+for (let mode=0;mode<5;mode++) {
+  const frames = new Set();
+  for (let f=1;f<=24;f++) {
+    const pixels = Array(6400).fill(null);
+    draw({fillRect(x,y,w,h){
+      assert.ok(y>=0 && y+h<=80 && w>0 && h>0);
+      for(let i=y;i<y+h;i++)
+        pixels.fill(this.fillStyle,i*80+Math.max(0,x),i*80+Math.min(80,x+w));
+    }},f,mode);
+    assert.ok(!pixels.includes(null));
+    frames.add(pixels.join(''));
+  }
+  assert.ok(frames.size>1);
+  for(const frame of frames) all.add(frame);
+}
+assert.ok(all.size<=256);
+console.log('24 horários e 120 quadros verificados');

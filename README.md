@@ -4,7 +4,21 @@ Um gatinho virtual em pixel art para o GeekMagic SmallTV Ultra.
 
 ![Gatinho laranja perto da janela](cat.gif)
 
-## No display
+## Rotina
+
+Abra index.html para alternar entre as cenas ou seguir o horário de São Paulo. Os horários indicam o início de cada atividade.
+
+| Atividade | Horários | GIF |
+| --- | --- | --- |
+| Dormir | 22h até 7h | [Sono](sleep.gif) |
+| Comer | 7h, 12h e 19h | [Refeição](eat.gif) |
+| Passear | 8h e 17h | [Passeio](walk.gif) |
+| Brincar | 10h, 15h e 20h | [Novelo](play.gif) |
+| Descansar | 11h, 13h e 21h | [Descanso](cat.gif) |
+
+## No display com firmware de fábrica
+
+O álbum reproduz o GIF escolhido. A troca por horário está implementada na prévia e no firmware experimental.
 
 1. Salve [cat.gif](cat.gif) no computador. No GitHub, use Download raw file.
 2. Na mesma rede Wi-Fi do display, abra o IP do aparelho no navegador.
@@ -19,6 +33,7 @@ Abra index.html no navegador para testar a cena offline. Edite scene.js na grade
 
 ~~~sh
 npm ci
+node test.cjs
 node export.cjs
 ~~~
 
@@ -31,7 +46,7 @@ node art.cjs
 pio run -e ultra
 ~~~
 
-A saída fica em `.pio/build/ultra/firmware.bin`. O programa reproduz a animação em loop, sem rede, relógio ou atualização por Wi-Fi. A arte fica na flash e cada linha usa um buffer de 480 bytes. Repita a geração após alterar scene.js.
+A saída fica em `.pio/build/ultra/firmware.bin`. Sem hora sincronizada, a demonstração alterna as cenas a cada 18 segundos. Para ativar a rotina, copie wifi.example.h para src/wifi.local.h, informe a rede de 2,4 GHz e a senha localmente e recompile. Os dados ficam no binário. Não compartilhe esse arquivo. O relógio sincroniza por NTP e usa UTC−3. Não há atualização sem fio. A arte fica na flash e cada linha usa um buffer de 480 bytes. Repita a geração após alterar scene.js.
 
 ### Antes de instalar
 
@@ -42,3 +57,7 @@ O perfil ESP-12E com 4 MB é uma hipótese para a unidade com firmware Ultra-V9.
 1. Conferir a revisão da placa, os contatos seriais e o tamanho real da flash. A porta USB de alimentação não fornece conexão serial segundo a referência.
 2. Confirmar acesso ao bootloader por UART de 3,3 V. Fazer duas leituras completas da flash e comparar os hashes SHA-256. Guardar as cópias fora do repositório, pois podem conter dados da rede.
 3. Validar a recuperação com a imagem original em hardware de teste equivalente antes de substituir o sistema. Conferir cores, orientação e iluminação no teste físico.
+
+### Backup no Windows
+
+O script backup.ps1 usa o esptool 3.0 do ambiente portátil local em ../.little-cat-tools. Com o Ultra identificado em modo de gravação e a porta UART confirmada, execute o script informando a porta, por exemplo, `.\backup.ps1 -Port COM7`. COM7 é apenas um exemplo. Ele consulta o tamanho da flash, lê duas vezes e compara os arquivos. As cópias ficam em %LOCALAPPDATA%\LittleCatHouse. Não há comando de escrita na flash. O script ainda não foi testado no aparelho.
