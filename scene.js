@@ -148,7 +148,10 @@ function draw(ctx, frame, mode = 0, night = [0,2,3,7].includes(mode), code = 0) 
     for(let i=1;i<4;i++) box(54-i,z+i,1,1,cream);
   }
 }
-if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes,activityAt});
+const brasilia = new Intl.DateTimeFormat('pt-BR',{
+  timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'
+});
+if(typeof module !== 'undefined') module.exports=Object.assign(draw,{schedule,modes,activityAt,brasilia});
 else {
   const ctx=document.querySelector('canvas').getContext('2d');
   ctx.translate(0,21);
@@ -157,7 +160,7 @@ else {
   modes.forEach((name,i)=>select.add(new Option(name,i)));
   let frame=1;
   function render(){
-    const time=new Date().toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hourCycle:'h23',hour:'2-digit',minute:'2-digit'});
+    const time=brasilia.format(new Date());
     const mode=select.value==='auto'?activityAt(...time.split(':').map(Number)):Number(select.value);
     document.querySelector('output').value=time+' · '+modes[mode];
     const sky=skyState(time);

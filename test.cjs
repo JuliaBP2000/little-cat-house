@@ -1,5 +1,7 @@
 ﻿const assert = require('node:assert/strict');
 const draw = require('./scene');
+assert.equal(draw.brasilia.format(new Date('2026-12-29T14:45:00Z')), '11:45');
+assert.equal(draw.brasilia.format(new Date('2026-12-29T03:00:00Z')), '00:00');
 assert.equal(draw.schedule.length,24);
 assert.equal(draw.schedule.join(''),'333333355666166666770233');
 for (const [hour,minute,mode] of [[11,44,6],[11,45,8],[11,59,8],[12,0,1],[13,0,6]])

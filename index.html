@@ -10,10 +10,6 @@
     border-radius:24px; box-shadow:0 7px #df923c,0 18px 25px #86533229 }
 main{text-align:center}select,output{padding:8px;font:16px monospace;color:inherit}select{background:white;border:2px solid #ed7185;border-radius:10px}
   body{font:15px system-ui}
-  input,button{font:inherit;padding:8px;border:1px solid #ad6351;border-radius:8px;background:white;color:inherit}
-  button{cursor:pointer;background:#ffdf99}
-  form{margin-top:14px}
-  #places{display:grid;gap:3px;max-width:320px;margin:auto}
   a{color:inherit} p{margin:8px}
 </style>
 <main>
@@ -25,9 +21,7 @@ main{text-align:center}select,output{padding:8px;font:16px monospace;color:inher
 <option value="d0">Dia · Sol</option><option value="d3">Dia · Nuvens</option><option value="d61">Dia · Chuva</option>
 <option value="n0">Noite · Céu limpo</option><option value="n3">Noite · Nuvens</option><option value="n61">Noite · Chuva</option>
 </select></div>
-<form><input name="city" aria-label="Cidade" placeholder="Digite sua cidade" required minlength="2"><button>Buscar</button></form>
-<p id="status" role="status">Escolha uma cidade para ver o clima.</p>
-<div id="places"></div>
+<p id="status" role="status">Porto Alegre, RS · Atualizando…</p>
 <small>Hora de Brasília · Clima via <a href="https://open-meteo.com/">Open-Meteo</a></small>
 </main>
 <script src="weather.js"></script>

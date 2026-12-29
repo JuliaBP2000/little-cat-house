@@ -6,7 +6,7 @@ Um gatinho virtual em pixel art para o GeekMagic SmallTV Ultra.
 
 ## Relógio e clima no simulador
 
-Abra index.html, digite o nome da cidade, clique em Buscar e escolha um resultado. O navegador salva a cidade localmente quando possível. A busca envia o nome ao [Open-Meteo](https://open-meteo.com/) e a previsão usa as coordenadas da cidade a cada 15 minutos. O relógio segue Brasília. Sem dados, a temperatura aparece como --°C. O painel é exclusivo do simulador.
+Abra index.html para ver o horário de Brasília e o clima de Porto Alegre, RS. O simulador consulta o [Open-Meteo](https://open-meteo.com/) a cada 15 minutos usando coordenadas fixas, sem solicitar a localização do dispositivo. Sem dados, a temperatura aparece como --°C. O painel é exclusivo do simulador.
 
 ## Rotina
 
@@ -21,7 +21,7 @@ Abra index.html, digite o nome da cidade, clique em Buscar e escolha um resultad
 | 21h–22h | [Brincadeira](play.gif) |
 | 22h–07h | [Sono](sleep.gif) |
 
-O passeio continua disponível manualmente. No simulador, a janela acompanha a luz e o clima da cidade escolhida. Sem dados, o céu fica limpo e a noite vai das 18h às 6h. Use o seletor de clima para testar as seis combinações independentemente da atividade. A temperatura continua sendo a da cidade. Nos GIFs e no firmware, cada atividade tem iluminação predefinida e céu limpo.
+O passeio continua disponível manualmente. No simulador, a janela acompanha a luz e o clima de Porto Alegre. Sem dados, o céu fica limpo e a noite vai das 18h às 6h. Use o seletor de clima para testar as seis combinações independentemente da atividade. A temperatura continua sendo a da cidade. Nos GIFs e no firmware, cada atividade tem iluminação predefinida e céu limpo.
 
 ## No display com firmware de fábrica
 
