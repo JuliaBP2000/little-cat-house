@@ -5,3 +5,5 @@ build/
 Thumbs.db
 .DS_Store
 node_modules/
+src/art.h
+*.bin
