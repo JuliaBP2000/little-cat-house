@@ -8,3 +8,4 @@ node_modules/
 src/art.h
 *.bin
 src/wifi.local.h
+*.bin.gz

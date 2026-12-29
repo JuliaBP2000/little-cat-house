@@ -107,7 +107,10 @@ void loop() {
     screen.setTextSize(3);
     screen.drawString(clockText,5,5);
     screen.setTextSize(2);
-    screen.drawString(status==0?"WiFi?":status==1?"NTP":code<0?"POA":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",99,9);
+    screen.setTextColor(0xff0a,0x4989);
+    screen.drawCentreString("POA",130,0,1);
+    screen.setTextColor(0xffda,0x4989);
+    screen.drawCentreString(status==0?"WiFi?":status==1?"NTP":code<0?"...":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",130,17,1);
     char temp[10]="-- C";
     if (code>=0) snprintf(temp,sizeof(temp),"%d C",forecast.temp);
     screen.drawRightString(temp,235,9,1);

@@ -68,7 +68,7 @@ As raízes ISRG X1 e X2 em src/roots.h vêm do pacote [certifi](https://github.c
 
 - **WiFi?** indica que a rede está desconectada. O dispositivo tenta reconectar a cada 30 segundos.
 - **NTP** indica que o Wi-Fi está conectado e o relógio ainda não sincronizou. A tentativa se repete a cada minuto.
-- **POA** com hora indica que ainda não há previsão disponível. Verifique se a rede permite acesso à internet.
+- **POA** permanece acima da condição do tempo. **...** abaixo da cidade indica que ainda não há previsão disponível. Verifique se a rede permite acesso à internet.
 
 ### Antes de instalar
 
