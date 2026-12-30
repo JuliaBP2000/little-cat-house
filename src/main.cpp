@@ -78,12 +78,14 @@ void loop() {
   static uint32_t changed = 0;
   if (now - changed >= 18000) {
     changed = now;
-    demo = (demo + 1) % (sizeof(sequence) / 24);
+    demo = (demo + 1) % modeCount;
   }
   uint8_t activity = demo;
   const bool synced = epoch > 1700000000;
   maintainConnection(synced);
-  maintainWeather(synced);
+  const uint32_t elapsed = now - takeStart;
+  if (elapsed >= 3 * shotCount * shotMs) filming = false;
+  if (!filming) maintainWeather(synced);
   char clockText[8] = "--:--";
   bool night = activity == 3;
   if (synced) {
@@ -93,16 +95,24 @@ void loop() {
     night = local.tm_hour < 6 || local.tm_hour >= 18;
     strftime(clockText,sizeof(clockText),"%H:%M",&local);
   }
-  const int code = forecast.code;
+  int code = forecast.code, temperature = forecast.temp;
   if (code >= 0) night = forecast.night;
+  const int shot = filming ? int(elapsed / shotMs % shotCount) : -1;
+  if (filming) {
+    const Shot &s = shots[shot];
+    activity=s.mode; night=s.night; code=s.code; temperature=s.temp;
+    snprintf(clockText,sizeof(clockText),"%02u:%02u",s.hour,s.minute);
+    step = elapsed / 150 % 24;
+  }
   const int sky = (night ? 3 : 0) + (code >= 51 ? 2 : code >= 2 ? 1 : 0);
   static int prevCode=-2, prevTemp=0, prevSky=-1;
   static time_t minute=-1;
   static int prevStatus=-1;
-  const int status = !WiFi.isConnected() ? 0 : !synced ? 1 : 2;
-  if (prevStatus!=status || epoch/60 != minute || prevCode!=code || prevTemp!=forecast.temp || prevSky!=sky) {
-    prevStatus=status;
-    minute=epoch/60; prevCode=code; prevTemp=forecast.temp; prevSky=sky;
+  static int prevShot = -1;
+  const int status = filming ? 2 : !WiFi.isConnected() ? 0 : !synced ? 1 : 2;
+  if (prevShot!=shot || prevStatus!=status || epoch/60 != minute || prevCode!=code || prevTemp!=temperature || prevSky!=sky) {
+    prevShot=shot; prevStatus=status;
+    minute=epoch/60; prevCode=code; prevTemp=temperature; prevSky=sky;
     screen.fillRect(0,0,240,33,0x4989);
     screen.setTextColor(0xffda,0x4989);
     screen.setTextSize(3);
@@ -113,7 +123,7 @@ void loop() {
     screen.setTextColor(0xffda,0x4989);
     screen.drawCentreString(status==0?"WiFi?":status==1?"NTP":code<0?"...":code>=51?"Chuva":code>=2?"Nuvem":night?"Lua":"Sol",130,17,1);
     char temp[10]="-- C";
-    if (code>=0) snprintf(temp,sizeof(temp),"%d C",forecast.temp);
+    if (code>=0) snprintf(temp,sizeof(temp),"%d C",temperature);
     screen.drawRightString(temp,235,9,1);
     screen.drawCircle(216,10,2,0xffda);
   }

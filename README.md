@@ -64,6 +64,12 @@ A saída fica em `.pio/build/ultra/firmware.bin`. Repita a geração após alter
 
 As raízes ISRG X1 e X2 em src/roots.h vêm do pacote [certifi](https://github.com/certifi/python-certifi) da Mozilla (MPL 2.0). A API é do [Open-Meteo](https://open-meteo.com/).
 
+### Demo para filmar o display
+
+Nos primeiros cinco minutos após o display entrar na rede doméstica, abra http://IP-DO-DISPLAY/demo e entre com admin e a senha temporária exibida no rodapé. Selecione **Iniciar do café**. A tela oculta o IP e a senha durante a sequência. Comece a filmar só depois de a faixa desaparecer.
+
+Cada cena dura 3,6 segundos. O gatinho toma café, trabalha, pede almoço, almoça, passeia, treina, descansa, brinca e dorme. As nove cenas incluem seis variações do céu. O relógio e a temperatura exibidos são simulados. A sequência de 32,4 segundos roda três vezes e a rotina real volta sozinha. Use **Voltar à rotina** para interromper ou **Iniciar do café** para repetir. Cada comando renova o acesso por cinco minutos.
+
 ### Diagnóstico na tela
 
 - **WiFi?** indica que a rede está desconectada. O dispositivo tenta reconectar a cada 30 segundos.

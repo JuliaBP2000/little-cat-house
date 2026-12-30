@@ -40,12 +40,23 @@ void maintainWeather(bool synced) {
   last = millis();
 }
 
-// The station interface exposes only the updater, once per boot.
+// Three complete takes. Only simulated readings are shown during playback.
+struct Shot { uint8_t mode, hour, minute, temp, code; bool night; };
+constexpr Shot shots[] = {
+  {5,7,0,18,0,false}, {6,9,0,21,3,false}, {8,11,45,23,61,false},
+  {1,12,0,24,3,false}, {4,17,59,25,0,false}, {7,18,0,23,3,true},
+  {0,20,0,21,61,true}, {2,21,0,20,3,true}, {3,22,0,18,0,true}
+};
+constexpr uint32_t shotMs = 24 * 150;
+constexpr uint32_t shotCount = sizeof(shots)/sizeof(shots[0]);
+bool filming = false;
+uint32_t takeStart = 0;
+
 class LanUpdate {
   ESP8266WebServer server{80};
   ESP8266HTTPUpdateServer updater;
   bool opened = false, finished = false;
-  uint32_t start = 0;
+  uint32_t start = 0, connectedAt = 0;
   char key[13] = {};
 public:
   void poll() {
@@ -54,8 +65,20 @@ public:
       if (!WiFi.isConnected()) return;
       snprintf(key,sizeof(key),"%08X%04X",ESP.random(),ESP.random() & 0xffff);
       updater.setup(&server,"/update","admin",key);
+      server.on("/demo", HTTP_GET, [this](){
+        if (!server.authenticate("admin",key)) return server.requestAuthentication();
+        server.send_P(200,PSTR("text/html"),PSTR(R"HTML(<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Little Cat House</title><style>body{font:18px system-ui;background:#fff3e8;color:#573344;text-align:center;margin:12vh auto}button{font:inherit;padding:16px;background:#ffd25d;border:0;border-radius:15px;margin:8px}</style><h1>Little Cat House</h1><p>9 cenas · 32,4 s por volta · 3 voltas</p><p>Horários e clima simulados</p><form method=post><button name=action value=start>Iniciar do café</button><button name=action value=stop>Voltar à rotina</button></form>)HTML"));
+      });
+      server.on("/demo", HTTP_POST, [this](){
+        if (!server.authenticate("admin",key)) return server.requestAuthentication();
+        filming = server.arg("action")=="start";
+        takeStart = millis();
+        start = takeStart;
+        server.sendHeader("Location","/demo");
+        server.send(303);
+      });
       server.begin();
-      start = millis();
+      connectedAt = start = millis();
       opened = true;
     }
     if (millis()-start >= 300000 || !WiFi.isConnected()) {
@@ -67,7 +90,7 @@ public:
   }
 
   void banner() {
-    if (!opened || finished || millis()-start >= 45000) return;
+    if (filming || !opened || finished || millis()-connectedAt >= 45000) return;
     screen.fillRect(0,194,240,46,0x4989);
     screen.setTextColor(0xffda,0x4989);
     screen.setTextSize(2);
